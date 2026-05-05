@@ -1,0 +1,7 @@
+{
+  "minimap2_alignment.fastq": "File",
+  "minimap2_alignment.reference_fasta": "File",
+  "minimap2_alignment.sample_id": "String",
+  "minimap2_alignment.threads": "Int (default: 16)",
+  "minimap2_alignment.container_registry": "String (default: us-central1-docker.pkg.dev/cool-benefit-817/workflow-images)"
+}
