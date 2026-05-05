@@ -38,7 +38,8 @@ workflow minimap2_alignment {
         String container_registry = "us-central1-docker.pkg.dev/cool-benefit-817/workflow-images"
     }
 
-    call align_reads { input:
+    call align_reads {
+      input:
         fastq = fastq,
         reference_fasta = reference_fasta,
         sample_id = sample_id,
@@ -46,7 +47,8 @@ workflow minimap2_alignment {
         container_registry = container_registry,
     }
 
-    call sort_and_index { input:
+    call sort_and_index {
+      input:
         aligned_bam = align_reads.aligned_bam,
         sample_id = sample_id,
         threads = threads,
@@ -92,7 +94,7 @@ task align_reads {
         File fastq
         File reference_fasta
         String sample_id
-        Int threads = 16
+        Int cpu = 16
         String container_registry
     }
 
@@ -107,7 +109,7 @@ task align_reads {
             -t ~{threads} \
             -R "@RG\tID:~{sample_id}\tSM:~{sample_id}\tPL:PACBIO" \
             "~{reference_fasta}" \
-            "~{fastq}" \
+            "~{fsatq}" \
         | samtools view -b - \
         > "~{sample_id}.bam"
     >>>
@@ -118,7 +120,7 @@ task align_reads {
 
     runtime {
         docker: "~{container_registry}/minimap2:2.28"
-        cpu: threads
+        cpu: cpu
         memory: "~{memory_gb} GB"
         disks: "local-disk ~{disk_size} SSD"
         disk: "~{disk_size} GB"
@@ -156,7 +158,7 @@ task sort_and_index {
     input {
         File aligned_bam
         String sample_id
-        Int threads = 16
+        Int cpu = 16
         String container_registry
     }
 
@@ -180,9 +182,9 @@ task sort_and_index {
 
     runtime {
         docker: "~{container_registry}/samtools:1.21"
-        cpu: threads
+        cpu: cpu
         memory: "16 GB"
-        disks: "local-disk ~{disk_size} SSD"
+        disks: "local-disk ~{disk_size} HDD"
         disk: "~{disk_size} GB"
         preemptible: 3
     }
